@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Research blueprint for a three-factor macro, technical and news trading signal prototype.">
+<title>Trading Signals Lab — Project Blueprint</title>
+<style>
+:root{
+ --bg:#08111f;--panel:#101d2e;--panel2:#14253a;--ink:#f4f7fb;--muted:#a8b7c8;--line:#26394f;
+ --mint:#6fe0c0;--blue:#6ca9ff;--amber:#f6bf66;--rose:#ff8f8f;--m:#6fe0c0;--t:#6ca9ff;--n:#f6bf66;
+ --white:#fff;--soft:#d9e3ed;
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:#030914;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center}
+.deck{position:relative;width:min(100vw,177.7778vh);height:min(100vh,56.25vw);background:var(--bg);overflow:hidden;box-shadow:0 24px 90px rgba(0,0,0,.4)}
+.slide{position:absolute;inset:0;padding:4.15% 5.2% 4.2%;display:flex;flex-direction:column;background:
+ radial-gradient(ellipse at 92% 10%,rgba(73,134,176,.12),transparent 30%),
+ linear-gradient(135deg,#0a1422 0%,#091320 60%,#0b1727 100%);opacity:0;visibility:hidden;transform:translateX(18px);transition:opacity .28s ease,transform .28s ease,visibility .28s}
+.slide.active{opacity:1;visibility:visible;transform:none}
+.slide:after{content:"";position:absolute;right:5.2%;top:0;width:1px;height:100%;background:linear-gradient(180deg,transparent,rgba(111,224,192,.16),transparent);pointer-events:none}
+.slide-top,.slide-foot{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:2}
+.kicker{font-size:clamp(10px,.8vw,15px);font-weight:800;letter-spacing:.18em;color:var(--mint)}
+.top-mark,.slide-foot{font-size:clamp(8px,.63vw,12px);letter-spacing:.14em;color:#6f8298;font-weight:700}
+.top-mark i{display:inline-block;width:5px;height:5px;background:var(--mint);border-radius:50%;margin:0 9px 2px}
+.slide-head{margin:2.6% 0 2.2%;position:relative;z-index:2}
+h1{font-size:clamp(30px,3.55vw,65px);line-height:1.04;letter-spacing:-.045em;margin:0;font-weight:760;max-width:90%}
+.subtitle{margin:1% 0 0;color:var(--muted);font-size:clamp(13px,1.08vw,20px);line-height:1.45;max-width:78%}
+.content{position:relative;z-index:2;flex:1;min-height:0;display:flex;flex-direction:column}
+.slide-foot{margin-top:1.1%;padding-top:.7%;border-top:1px solid rgba(115,146,176,.16)}
+.folio{color:#d8e4ef}
+.label{font-size:clamp(9px,.68vw,13px);letter-spacing:.16em;color:#8298b0;font-weight:800}
+h2{font-size:clamp(23px,2.4vw,43px);line-height:1.12;letter-spacing:-.035em;margin:12px 0 14px}
+h2 em,h1 em{font-style:normal;color:var(--mint)}
+p{color:var(--muted);line-height:1.5;margin:0}
+ul{list-style:none;padding:0;margin:0}
+li{position:relative;padding-left:17px;color:#cbd6e2;line-height:1.38}
+li:before{content:"";position:absolute;left:0;top:.57em;width:5px;height:5px;border-radius:50%;background:#6f8da9}
+.cover{background:
+ radial-gradient(circle at 78% 47%,rgba(61,131,164,.18),transparent 26%),
+ radial-gradient(circle at 93% 15%,rgba(111,224,192,.11),transparent 23%),
+ linear-gradient(130deg,#08111f,#0c1a2c 65%,#102136)}
+.cover:after{display:none}
+.cover-orbit{position:absolute;border:1px solid rgba(111,224,192,.13);border-radius:50%;pointer-events:none}
+.orbit-a{width:62%;aspect-ratio:1;right:-5%;top:8%;transform:rotate(-18deg)}
+.orbit-b{width:47%;aspect-ratio:1;right:4%;top:16%;border-color:rgba(108,169,255,.17)}
+.orbit-c{width:31%;aspect-ratio:1;right:12%;top:24%;border-color:rgba(246,191,102,.2)}
+.cover-main{position:relative;z-index:2;display:flex;flex-direction:column;justify-content:center;flex:1;padding:1% 0 2%}
+.eyebrow{display:flex;align-items:center;gap:12px;color:#d4dfeb;font-size:clamp(10px,.83vw,15px);letter-spacing:.16em;font-weight:800;margin-bottom:2.1%}
+.eyebrow b{color:#51667d}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}.dot-m{background:var(--m)}.dot-t{background:var(--t)}.dot-n{background:var(--n)}
+.cover h1{font-size:clamp(38px,5vw,91px);max-width:72%;line-height:1.01}
+.cover-sub{font-size:clamp(15px,1.35vw,25px);max-width:57%;margin-top:2.1%;color:#afbdcc}
+.cover-stats{display:flex;gap:4.8%;margin-top:4.6%}
+.cover-stats div{display:flex;flex-direction:column;gap:4px;padding-right:3.8%;border-right:1px solid rgba(176,197,216,.18)}
+.cover-stats div:last-child{border:0}
+.cover-stats strong{font-size:clamp(25px,2.9vw,52px);line-height:1;color:#f4f8fc}
+.cover-stats span{font-size:clamp(10px,.8vw,15px);color:#92a6ba}
+.cover-bottom{display:flex;align-items:center;gap:18px;margin-top:3.8%;font-size:clamp(8px,.65vw,12px);font-weight:800;letter-spacing:.14em;color:#70849b}
+.cover-tag{color:var(--mint);border:1px solid rgba(111,224,192,.35);padding:8px 12px;border-radius:3px}
+.thesis-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:4%;flex:1;min-height:0}
+.thesis-main{padding:3.5% 4%;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,rgba(21,41,62,.94),rgba(12,26,42,.78));display:flex;flex-direction:column;justify-content:center}
+.thesis-main h2{max-width:90%;margin:17px 0}
+.thesis-main p{font-size:clamp(13px,1.05vw,19px);max-width:85%}
+.thesis-side{display:flex;align-items:center;justify-content:center}
+.mini-flow{width:75%;display:flex;flex-direction:column;align-items:stretch}
+.flow-node{display:grid;grid-template-columns:40px 1fr;align-items:center;column-gap:12px;padding:12px 16px;background:#13243a;border:1px solid #2a405a;border-radius:8px}
+.flow-node b{font-size:clamp(12px,1.05vw,19px)}
+.flow-node small{grid-column:2;color:#8da2b8;font-size:clamp(9px,.72vw,13px)}
+.flow-node .n{color:var(--mint);font-size:12px;font-weight:800}
+.flow-node.triple{grid-template-columns:repeat(3,1fr);text-align:center}
+.flow-node.triple small{grid-column:1/-1}
+.flow-node.triple b{font-size:22px}
+.flow-node.triple b:nth-child(1){color:var(--m)}.flow-node.triple b:nth-child(2){color:var(--t)}.flow-node.triple b:nth-child(3){color:var(--n)}
+.flow-arrow{text-align:center;color:#57728d;font-size:18px;line-height:1.7}
+.flow-node.output{border-color:rgba(111,224,192,.55);background:rgba(20,54,55,.38)}
+.flow-node.output b{color:var(--mint)}
+.bottom-callout{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:2.1%}
+.bottom-callout div{display:flex;gap:16px;align-items:center;background:rgba(16,31,49,.7);border-left:3px solid var(--mint);padding:12px 18px}
+.bottom-callout strong{white-space:nowrap;color:#eaf2f8;font-size:clamp(10px,.8vw,15px)}
+.bottom-callout span{font-size:clamp(10px,.77vw,14px);color:#a7b8c8;line-height:1.35}
+.universe-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.6%;gap:30px}
+.universe-header div{display:flex;align-items:baseline;gap:12px;white-space:nowrap}
+.universe-header strong{font-size:clamp(27px,3vw,54px);color:var(--mint)}
+.universe-header span{font-size:clamp(11px,.9vw,16px);color:#9eafbf}
+.universe-header p{max-width:64%;font-size:clamp(11px,.88vw,16px)}
+.universe-grid{display:grid;grid-template-columns:1.25fr 1fr 1fr .8fr .8fr;gap:12px;flex:1;min-height:0}
+.universe-card{background:rgba(17,32,49,.86);border:1px solid #263c55;border-radius:9px;padding:16px 16px 12px;min-width:0}
+.card-title{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(145,169,194,.17);padding-bottom:10px;margin-bottom:10px}
+.card-title h3{margin:0;font-size:clamp(12px,1vw,18px)}
+.card-title span{color:var(--mint);font-size:clamp(16px,1.4vw,25px);font-weight:800}
+.universe-card ul{display:flex;flex-direction:column;gap:8px}
+.universe-card li{font-size:clamp(9px,.72vw,13px);padding-left:12px;white-space:normal}
+.universe-card li:before{width:4px;height:4px;background:#6686a4}
+.warning-strip{display:flex;gap:18px;align-items:flex-start;background:rgba(246,191,102,.08);border:1px solid rgba(246,191,102,.23);border-radius:7px;padding:12px 16px;margin-top:1.5%}
+.warning-strip b{color:var(--amber);white-space:nowrap;font-size:clamp(10px,.8vw,15px)}
+.warning-strip span{font-size:clamp(10px,.78vw,14px);color:#c0cbd5;line-height:1.38}
+.owner-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;flex:1;min-height:0}
+.owner{background:rgba(17,32,49,.88);border:1px solid var(--line);border-radius:11px;padding:2.2% 2.4%;display:flex;flex-direction:column}
+.owner-head{display:flex;align-items:center;gap:15px;border-bottom:1px solid rgba(135,160,187,.16);padding-bottom:14px;margin-bottom:12px}
+.owner-code{width:42px;height:42px;border-radius:10px;display:grid;place-items:center;font-size:20px;font-weight:900;color:#071321}
+.owner-m .owner-code{background:var(--m)}.owner-t .owner-code{background:var(--t)}.owner-n .owner-code{background:var(--n)}
+.owner-head h3{font-size:clamp(15px,1.2vw,22px);margin:0 0 3px}.owner-head p{font-size:clamp(10px,.8vw,14px)}
+.owner-section{margin:7px 0}
+.owner-section label{font-size:clamp(9px,.65vw,12px);text-transform:uppercase;letter-spacing:.14em;color:#7892ac;font-weight:800}
+.owner-section p{margin-top:4px;font-size:clamp(10px,.78vw,14px);line-height:1.38;color:#c3cfda}
+.team-contract{display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:24px;margin-top:1.5%;padding:13px 18px;border:1px solid rgba(111,224,192,.24);background:rgba(20,48,53,.28);border-radius:8px}
+.team-contract div{display:flex;flex-direction:column;gap:5px}.team-contract strong{font-size:clamp(11px,.9vw,16px)}
+.team-contract p{font-size:clamp(10px,.76vw,14px)}
+.signal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;flex:1;min-height:0}
+.signal-card{border:1px solid var(--line);background:rgba(17,32,49,.86);border-radius:10px;padding:2% 2.1%;display:flex;flex-direction:column;min-width:0}
+.signal-card-head{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.signal-letter{height:40px;width:40px;border-radius:9px;display:grid;place-items:center;font-size:18px;font-weight:900;color:#071321}
+.macro .signal-letter{background:var(--m)}.tech .signal-letter{background:var(--t)}.news .signal-letter{background:var(--n)}
+.signal-card h3{font-size:clamp(16px,1.25vw,23px);margin:0 0 3px}.signal-card-head span:not(.signal-letter){color:#859bb1;font-size:clamp(10px,.77vw,14px)}
+.signal-card ul{display:flex;flex-direction:column;gap:9px;margin-bottom:12px}
+.signal-card li{font-size:clamp(10px,.78vw,14px);line-height:1.35}
+.signal-output{margin-top:auto;border-radius:7px;background:#0b1929;border:1px solid #263e57;padding:10px 12px;display:flex;flex-direction:column;gap:3px}
+.signal-output label{font-size:clamp(8px,.62vw,11px);text-transform:uppercase;letter-spacing:.12em;color:#748da5;font-weight:800}
+.signal-output b{font-size:clamp(11px,.85vw,15px)}
+.signal-output small{font-size:clamp(9px,.68vw,12px);color:#8ea2b6}
+.pitfall{margin-top:10px;padding-top:9px;border-top:1px solid rgba(145,169,194,.15);font-size:clamp(9px,.7vw,12px);line-height:1.35;color:#aab9c7}
+.pitfall b{color:#e8c27d}
+.note-line{display:flex;align-items:center;gap:12px;margin-top:1.4%;font-size:clamp(10px,.78vw,14px);color:#a6b8c8;line-height:1.4}
+.note-icon{width:20px;height:20px;flex:none;display:grid;place-items:center;border:1px solid #54718b;border-radius:50%;font-weight:800;color:var(--mint);font-size:11px}
+.fusion-layout{display:grid;grid-template-columns:.85fr 1.15fr .9fr;gap:3%;flex:1;min-height:0;align-items:center}
+.fusion-stack{display:flex;flex-direction:column;gap:10px}
+.stack-row{display:flex;align-items:center;gap:12px;background:#12243a;border:1px solid #2a415a;border-radius:7px;padding:13px 14px;font-size:clamp(11px,.9vw,16px)}
+.stack-row small{margin-left:auto;color:#8da1b7;font-size:clamp(9px,.7vw,12px)}
+.pill{display:inline-grid;place-items:center;width:25px;height:25px;border-radius:6px;color:#071321;font-weight:900;font-size:12px;flex:none}
+.pill.m{background:var(--m)}.pill.t{background:var(--t)}.pill.n{background:var(--n)}
+.stack-bracket{border-left:2px solid #476985;margin-left:20px;padding:5px 0 5px 13px;color:#8ba3b9;font-size:clamp(9px,.72vw,13px)}
+.fusion-mid{background:rgba(20,40,60,.75);border:1px solid rgba(108,169,255,.34);border-radius:12px;padding:4% 5%}
+.formula{font-size:clamp(23px,2.5vw,45px);color:#f2f7fc;letter-spacing:-.04em;margin:14px 0}
+.formula sub{font-size:.55em;color:var(--mint)}
+.fusion-mid p{font-size:clamp(10px,.78vw,14px)}
+.decision-bands{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:22px}
+.band{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 4px;border-radius:6px}
+.band b{font-size:clamp(9px,.72vw,13px)}.band span{font-size:clamp(9px,.72vw,13px);font-weight:900;letter-spacing:.06em}
+.band.long{background:rgba(111,224,192,.13);color:var(--mint)}.band.flat{background:rgba(164,183,203,.12);color:#cad5df}.band.short{background:rgba(255,143,143,.12);color:var(--rose)}
+.fusion-right{display:flex;flex-direction:column;gap:10px}
+.rule-card{padding:12px 14px;background:#122137;border:1px solid #283f58;border-radius:8px}
+.rule-card b{font-size:clamp(10px,.82vw,15px);color:#edf4fa}
+.rule-card p{font-size:clamp(9px,.7vw,13px);margin-top:5px;line-height:1.35}
+.rule-card.accent{border-color:rgba(246,191,102,.4)}
+.rule-card.accent b{color:var(--amber)}
+.timeline{display:grid;grid-template-columns:1fr 24px 1fr 24px 1fr 24px 1fr;align-items:center;gap:8px;margin:1% 0 2.2%}
+.time-step{background:rgba(18,36,55,.9);border:1px solid #2c435d;border-radius:8px;padding:14px 16px;min-height:120px}
+.time-step>span{display:block;color:var(--mint);font-size:11px;letter-spacing:.1em;font-weight:900;margin-bottom:7px}
+.time-step b{font-size:clamp(13px,1vw,18px)}
+.time-step p{font-size:clamp(9px,.73vw,13px);margin-top:5px;line-height:1.35}
+.time-arrow{text-align:center;color:#617d99;font-size:18px}
+.backtest-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;flex:1}
+.backtest-grid article{padding:2% 2.1%;border-top:3px solid var(--mint);background:rgba(17,32,49,.75);border-radius:0 0 8px 8px}
+.backtest-grid article:nth-child(2){border-color:var(--t)}.backtest-grid article:nth-child(3){border-color:var(--n)}
+.backtest-grid h3{font-size:clamp(13px,1.05vw,19px);margin:9px 0 7px}
+.backtest-grid p{font-size:clamp(10px,.8vw,14px);line-height:1.42}
+.validation-top{background:#102238;border:1px solid #2b425b;border-radius:9px;padding:14px 18px}
+.validation-flow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.split{display:flex;flex-direction:column;padding:10px 14px;border-radius:6px}
+.split b{font-size:clamp(11px,.9vw,16px);letter-spacing:.08em}
+.split span{font-size:clamp(9px,.7vw,13px);color:#b4c3d1;margin-top:3px}
+.split.train{background:rgba(108,169,255,.13);border-left:3px solid var(--t)}
+.split.val{background:rgba(246,191,102,.12);border-left:3px solid var(--n)}
+.split.test{background:rgba(111,224,192,.12);border-left:3px solid var(--m)}
+.validation-caption{font-size:clamp(9px,.73vw,13px);margin-top:9px}
+.experiment-area{display:grid;grid-template-columns:1fr .95fr;gap:3%;flex:1;margin-top:1.7%;min-height:0}
+.experiment-list{display:flex;flex-direction:column;gap:5px}
+.experiment-row{display:grid;grid-template-columns:35px 35px 35px 1fr;align-items:center;padding:5px 8px;border-bottom:1px solid rgba(132,157,184,.12);font-size:clamp(10px,.76vw,14px);color:#c3cfdb}
+.experiment-row:first-of-type{color:#8198ae;font-weight:800;font-size:clamp(8px,.62vw,11px);letter-spacing:.1em}
+.experiment-row span{text-align:center;font-weight:900;color:#61758b}
+.experiment-row .on{color:var(--mint)}
+.experiment-row b{font-weight:650}
+.metrics{display:flex;flex-direction:column;gap:8px}
+.metric{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#13243a;border:1px solid #263c54;border-radius:6px;padding:9px 12px}
+.metric b{font-size:clamp(10px,.8vw,14px);color:#ebf2f8}
+.metric span{font-size:clamp(9px,.7vw,12px);color:#a5b6c6;text-align:right}
+.risk-intro{display:grid;grid-template-columns:1fr .8fr;gap:5%;align-items:center;margin:0 0 2.3%}
+.risk-intro h2{margin:0;max-width:92%}.risk-intro p{font-size:clamp(11px,.86vw,16px)}
+.risk-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;flex:1}
+.risk-grid article{background:#12243a;border:1px solid #2a4158;border-radius:8px;padding:18px 17px}
+.risk-num{font-size:clamp(19px,2vw,36px);color:var(--mint);font-weight:900}
+.risk-grid h3{font-size:clamp(13px,1vw,18px);margin:12px 0 8px}
+.risk-grid p{font-size:clamp(10px,.78vw,14px);line-height:1.42}
+.risk-footer{margin-top:1.8%;padding:13px 17px;background:rgba(246,191,102,.08);border:1px solid rgba(246,191,102,.23);border-radius:7px;display:flex;gap:18px;align-items:center}
+.risk-footer b{color:var(--amber);white-space:nowrap;font-size:clamp(10px,.8vw,15px)}
+.risk-footer span{font-size:clamp(10px,.76vw,14px);color:#c0cbd5}
+.architecture{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;flex:1}
+.arch-inputs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:85%}
+.arch-source{display:grid;grid-template-columns:28px 1fr;column-gap:9px;align-items:center;padding:10px 13px;border:1px solid #2a425c;border-radius:7px;background:#12243a}
+.arch-source .pill{grid-row:span 2}
+.arch-source b{font-size:clamp(10px,.82vw,15px)}
+.arch-source small{font-size:clamp(8px,.65vw,12px);color:#91a5b8}
+.arch-arrow{color:#637f99;font-size:18px;line-height:1}
+.arch-store{width:74%;display:flex;align-items:center;gap:14px;padding:10px 15px;border:1px solid #35516c;border-radius:7px;background:rgba(18,40,60,.8)}
+.arch-icon{height:27px;width:27px;display:grid;place-items:center;border-radius:6px;background:rgba(111,224,192,.14);color:var(--mint);font-size:10px;font-weight:900}
+.arch-store div{display:flex;flex-direction:column;gap:2px}
+.arch-store b,.arch-final b{font-size:clamp(10px,.85vw,15px)}
+.arch-store small,.arch-final small{font-size:clamp(8px,.67vw,12px);color:#91a5b8}
+.arch-modules{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:74%}
+.arch-modules div{display:flex;align-items:center;gap:9px;padding:9px 12px;border:1px solid #2c435d;border-radius:6px;background:#12243a;font-size:clamp(10px,.8vw,14px)}
+.arch-final{width:86%;display:grid;grid-template-columns:1fr 30px 1fr;gap:12px;align-items:center}
+.arch-final>div{display:flex;flex-direction:column;gap:3px;padding:11px 15px;border:1px solid rgba(111,224,192,.3);border-radius:7px;background:rgba(20,51,55,.45)}
+.arch-final>span{text-align:center;color:var(--mint);font-size:20px}
+.arch-principle{display:flex;gap:18px;align-items:center;padding:12px 17px;margin-top:1.4%;background:rgba(108,169,255,.07);border:1px solid rgba(108,169,255,.2);border-radius:7px}
+.arch-principle b{color:#9bc5ff;white-space:nowrap;font-size:clamp(10px,.8vw,15px)}
+.arch-principle span{font-size:clamp(10px,.76vw,14px);color:#c1ceda}
+.roadmap{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;flex:1}
+.roadmap-step{display:flex;flex-direction:column;background:#12243a;border:1px solid #293f58;border-radius:8px;padding:15px 13px;min-width:0}
+.phase{font-size:clamp(9px,.67vw,12px);font-weight:900;letter-spacing:.14em;color:var(--mint)}
+.phase-line{height:3px;background:linear-gradient(90deg,var(--mint),rgba(111,224,192,.06));margin:12px 0}
+.roadmap-step h3{font-size:clamp(12px,.98vw,18px);line-height:1.2;margin:0 0 9px}
+.roadmap-step p{font-size:clamp(9px,.72vw,13px);line-height:1.4}
+.deliverable{margin-top:auto;padding-top:12px;font-size:clamp(8px,.6vw,11px);font-weight:800;letter-spacing:.08em;color:#87a4bf}
+.roadmap-bottom{display:flex;gap:18px;align-items:center;margin-top:1.5%;padding:13px 17px;border:1px solid rgba(246,191,102,.25);background:rgba(246,191,102,.07);border-radius:7px}
+.roadmap-bottom b{color:var(--amber);white-space:nowrap;font-size:clamp(10px,.8vw,15px)}
+.roadmap-bottom span{font-size:clamp(10px,.76vw,14px);color:#bfccd7}
+.decision-layout{display:grid;grid-template-columns:1.25fr .75fr;gap:4%;flex:1;min-height:0}
+.decision-main{display:flex;flex-direction:column}
+.decision-list{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin-top:14px}
+.decision-list>div{display:grid;grid-template-columns:28px 1fr;column-gap:10px;align-items:start;padding:9px 0;border-bottom:1px solid rgba(133,159,186,.14)}
+.decision-list>div>span{grid-row:span 2;color:var(--mint);font-size:11px;font-weight:900;padding-top:3px}
+.decision-list b{font-size:clamp(10px,.82vw,15px)}
+.decision-list small{font-size:clamp(9px,.68vw,12px);color:#94a9bd;line-height:1.3;margin-top:3px}
+.decision-aside{padding:5% 7%;border:1px solid rgba(111,224,192,.3);background:linear-gradient(150deg,rgba(19,54,56,.5),rgba(15,35,51,.7));border-radius:10px;display:flex;flex-direction:column;justify-content:center}
+.quote-mark{font-size:50px;line-height:.7;color:var(--mint);font-family:Georgia,serif}
+.decision-aside h2{font-size:clamp(22px,2.15vw,39px);margin:18px 0 12px}
+.decision-aside p{font-size:clamp(12px,.9vw,16px);line-height:1.45}
+.three-pills{display:flex;align-items:center;gap:7px;margin-top:27px;flex-wrap:wrap}
+.three-pills b{font-size:clamp(9px,.72vw,13px);color:#b9c9d7;margin-left:5px}
+.controls{position:absolute;z-index:20;bottom:15px;right:22px;display:flex;align-items:center;gap:8px}
+.controls button{width:34px;height:30px;background:rgba(16,31,49,.95);border:1px solid #30445b;border-radius:5px;color:#dce7f1;font-size:15px;cursor:pointer}
+.controls button:hover{border-color:var(--mint);color:var(--mint)}
+.progress{position:absolute;z-index:20;left:0;bottom:0;height:3px;background:#1a2a3d;width:100%}
+.progress span{display:block;height:100%;width:8.33%;background:var(--mint);transition:width .25s ease}
+.counter{position:absolute;z-index:20;bottom:19px;left:22px;color:#647b93;font-size:10px;letter-spacing:.1em}
+@media(max-width:900px){
+ .slide{padding:5% 5.5% 5%}
+ .slide-head{margin:2% 0}
+ .universe-grid{grid-template-columns:repeat(3,1fr);overflow:auto}
+ .universe-card{padding:10px}
+ .owner-grid{gap:7px}.owner{padding:10px}
+ .signal-grid{gap:7px}.signal-card{padding:10px}
+ .roadmap{gap:6px}.roadmap-step{padding:9px}
+ .controls{bottom:8px;right:10px}.counter{bottom:12px;left:10px}
+}
+@media(max-aspect-ratio: 4/3){
+ .deck{width:100vw;height:100vh}
+ .slide{overflow-y:auto;padding:28px 24px 60px}
+ .slide-head{margin:18px 0}
+ .content{display:block}
+ .thesis-grid,.owner-grid,.signal-grid,.fusion-layout,.backtest-grid,.experiment-area,.risk-intro,.risk-grid,.decision-layout{display:grid;grid-template-columns:1fr}
+ .thesis-side{display:none}
+ .universe-grid{grid-template-columns:repeat(2,1fr)}
+ .roadmap{grid-template-columns:1fr 1fr}
+ .timeline{grid-template-columns:1fr 1fr}
+ .time-arrow{display:none}
+ .slide-foot{margin-top:24px}
+}
+@media print{
+ html,body{overflow:visible;background:#fff;display:block}
+ .deck{width:100%;height:auto;overflow:visible;box-shadow:none}
+ .slide{position:relative;opacity:1;visibility:visible;transform:none;width:100%;height:56.25vw;page-break-after:always;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .controls,.progress,.counter{display:none}
+}
+</style>
+</head>
+<body>
+<div class="deck">
+
+<section class="slide cover" aria-label="Cover">
+  <div class="cover-orbit orbit-a"></div><div class="cover-orbit orbit-b"></div><div class="cover-orbit orbit-c"></div>
+  <div class="slide-top"><span class="kicker">PROJECT BLUEPRINT</span><span class="top-mark">THREE-PERSON RESEARCH INITIATIVE <i></i> 2026</span></div>
+  <div class="cover-main">
+    <div class="eyebrow"><span class="dot dot-m"></span> MACRO <b>×</b> <span class="dot dot-t"></span> TECHNICAL <b>×</b> <span class="dot dot-n"></span> NEWS</div>
+    <h1>One decision framework.<br><em>Three sources of evidence.</em></h1>
+    <p class="cover-sub">A multi-asset trading signal prototype built, tested and challenged by three specialist owners.</p>
+    <div class="cover-stats">
+      <div><strong>26</strong><span>candidate instruments</span></div>
+      <div><strong>03</strong><span>independent signal engines</span></div>
+      <div><strong>01</strong><span>auditable daily decision</span></div>
+    </div>
+    <div class="cover-bottom"><span>FROM RESEARCH HYPOTHESIS TO WALK-FORWARD EVIDENCE</span><span class="cover-tag">RESEARCH & PAPER TRADING ONLY</span></div>
+  </div>
+  <div class="slide-foot"><span>TRADING SIGNALS LAB · PROJECT OVERVIEW</span><span class="folio">01 / 12</span></div>
+</section>
+
+
+    <section class="slide " aria-label="What are we trying to prove?">
+      <div class="slide-top"><span class="kicker">01 / PURPOSE</span><span class="top-mark">TRADING SIGNALS LAB <i></i> PROJECT BLUEPRINT</span></div>
+      <header class="slide-head"><h1>What are we trying to prove?</h1><p class="subtitle">A research framework that turns three independent information sets into a measurable trading decision.</p></header>
+      <div class="content">
+<div class="thesis-grid">
+  <div class="thesis-main">
+    <span class="label">THE HYPOTHESIS TO TEST</span>
+    <h2>Does combining macro regime, price behaviour and news improve <em>net-of-cost</em> forecasts?</h2>
+    <p>Not by telling a convincing story. By outperforming each component on unseen data, against simple baselines, with stable results across instruments and market regimes.</p>
+  </div>
+  <div class="thesis-side">
+    <div class="mini-flow">
+      <div class="flow-node"><span class="n">01</span><b>Evidence</b><small>Point-in-time data</small></div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-node triple"><b>M</b><b>T</b><b>N</b><small>Independent scores</small></div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-node"><span class="n">02</span><b>Fusion</b><small>Transparent combination</small></div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-node output"><b>LONG · SHORT · FLAT</b><small>With score, confidence and reasons</small></div>
+    </div>
+  </div>
+</div>
+<div class="bottom-callout">
+  <div><strong>Important distinction</strong><span>A daily signal is a publication frequency, not necessarily a one-day holding period.</span></div>
+  <div><strong>Define before testing</strong><span>Forecast horizon, execution rule and holding period must be explicit for every experiment.</span></div>
+</div>
+</div>
+      <div class="slide-foot"><span>RESEARCH PROTOTYPE · NOT FOR LIVE EXECUTION</span><span class="folio">02 / 12</span></div>
+    </section>
+    
+
+    <section class="slide " aria-label="A cross-asset research universe">
+      <div class="slide-top"><span class="kicker">02 / UNIVERSE</span><span class="top-mark">TRADING SIGNALS LAB <i></i> PROJECT BLUEPRINT</span></div>
+      <header class="slide-head"><h1>A cross-asset research universe</h1><p class="subtitle">The 26 instruments in the source proposal, grouped by market exposure.</p></header>
+      <div class="content">
+<div class="universe-header"><div><strong>26</strong><span>candidate instruments</span></div><p>Keep the original scope. Start the prototype on a small, representative subset; expand only after the data and test process is reliable.</p></div>
+<div class="universe-grid"><article class="universe-card u0"><div class="card-title"><h3>Equities</h3><span>10</span></div><ul><li>NVDA · NVIDIA</li><li>MSFT · Microsoft</li><li>AAPL · Apple</li><li>ASML.AS · ASML</li><li>JPM · JPMorgan Chase</li><li>HSBA.L · HSBC</li><li>XOM · Exxon Mobil</li><li>TTE.PA · TotalEnergies</li><li>MC.PA · LVMH</li><li>MBG.DE · Mercedes-Benz</li></ul></article><article class="universe-card u1"><div class="card-title"><h3>Equity indices</h3><span>5</span></div><ul><li>S&amp;P 500</li><li>Nasdaq-100</li><li>CAC 40</li><li>Nikkei 225</li><li>WIG20</li></ul></article><article class="universe-card u2"><div class="card-title"><h3>Rates / bonds</h3><span>5</span></div><ul><li>US Treasury 2Y</li><li>US Treasury 10Y</li><li>UK Gilt 10Y</li><li>French OAT 10Y</li><li>German Bund 10Y</li></ul></article><article class="universe-card u3"><div class="card-title"><h3>FX</h3><span>3</span></div><ul><li>EUR/USD</li><li>USD/JPY</li><li>AUD/USD · risk proxy</li></ul></article><article class="universe-card u4"><div class="card-title"><h3>Commodities</h3><span>3</span></div><ul><li>WTI crude</li><li>Gold</li><li>Copper</li></ul></article></div>
+<div class="warning-strip"><b>Definition still required</b><span>For each line, specify the tradable proxy (cash index, future, ETF, bond future or FX spot), ticker / contract, currency, trading calendar, roll and carry treatment. A benchmark series is not automatically an executable instrument.</span></div>
+</div>
+      <div class="slide-foot"><span>RESEARCH PROTOTYPE · NOT FOR LIVE EXECUTION</span><span class="folio">03 / 12</span></div>
+    </section>
+    
+
+    <section class="slide " aria-label="Three owners. One shared standard.">
+      <div class="slide-top"><span class="kicker">03 / TEAM MODEL</span><span class="top-mark">TRADING SIGNALS LAB <i></i> PROJECT BLUEPRINT</span></div>
+      <header class="slide-head"><h1>Three owners. One shared standard.</h1><p class="subtitle">Specialise the research, but standardise the interface so the three dimensions can be compared fairly.</p></header>
+      <div class="content">
+<div class="owner-grid">
+ <article class="owner owner-m">
+  <div class="owner-head"><span class="owner-code">M</span><div><h3>Macro owner</h3><p>Regime & policy transmission</p></div></div>
+  <div class="owner-section"><label>Owns</label><p>Inflation, growth, labour, central-bank policy, rates expectations and macro calendars.</p></div>
+  <div class="owner-section"><label>Delivers</label><p>Point-in-time release dataset, surprise scores, growth × inflation regime and documented asset-driver map.</p></div>
+  <div class="owner-section"><label>Must prove</label><p>Incremental forecasting value beyond price-only signals, without revised-data leakage.</p></div>
+ </article>
+ <article class="owner owner-t">
+  <div class="owner-head"><span class="owner-code">T</span><div><h3>Technical owner</h3><p>Price structure & risk regime</p></div></div>
+  <div class="owner-section"><label>Owns</label><p>OHLCV, trend, momentum, volatility, breakouts, market sessions and futures rolls.</p></div>
+  <div class="owner-section"><label>Delivers</label><p>Clean price history, normalized technical score, volatility / regime measures and standalone benchmark.</p></div>
+  <div class="owner-section"><label>Must prove</label><p>Robustness across lookbacks, instruments and market regimes after realistic costs.</p></div>
+ </article>
+ <article class="owner owner-n">
+  <div class="owner-head"><span class="owner-code">N</span><div><h3>News owner</h3><p>Events, relevance & surprise</p></div></div>
+  <div class="owner-section"><label>Owns</label><p>News feeds, event taxonomy, source quality, deduplication and instrument relevance.</p></div>
+  <div class="owner-section"><label>Delivers</label><p>Timestamped event records, novelty / impact score, directional interpretation and decay rules.</p></div>
+  <div class="owner-section"><label>Must prove</label><p>News adds value out of sample after publication-time controls and duplicate filtering.</p></div>
+ </article>
+</div>
+<div class="team-contract"><div><span class="label">SHARED RESPONSIBILITY</span><strong>One common data contract. One reproducible research process. One joint sign-off.</strong></div><p>Each owner is accountable for their module; all three review the instrument mapping, timestamps, labels, backtest assumptions and final interpretation. Rotate the integration / release owner if no fourth role exists.</p></div>
+</div>
+      <div class="slide-foot"><span>RESEARCH PROTOTYPE · NOT FOR LIVE EXECUTION</span><span class="folio">04 / 12</span></div>
+    </section>
+    
+
+    <section class="slide " aria-label="Build three independent signal engines">
+      <div class="slide-top"><span class="kicker">04 / SIGNAL DESIGN</span><span class="top-mark">TRADING SIGNALS LAB <i></i> PROJECT BLUEPRINT</span></div>
+      <header class="slide-head"><h1>Build three independent signal engines</h1><p class="subtitle">Each workstream owns a distinct source of information and must first demonstrate standalone value.</p></header>
+      <div class="content">
+<div class="signal-grid">
+ <article class="signal-card macro">
+  <div class="signal-card-head"><span class="signal-letter">M</span><div><h3>Macro</h3><span>What regime are we in?</span></div></div>
+  <ul><li>Actual vs consensus surprise, standardised by release type.</li><li>Growth × inflation regime and policy / rate repricing.</li><li>Map macro drivers to asset-specific return direction.</li></ul>
+  <div class="signal-output"><label>Module output</label><b>Regime + directional score</b><small>Release timestamp · vintage · freshness</small></div>
+  <div class="pitfall"><b>Control:</b> use data and consensus known at the time; retain revisions and publication timestamps.</div>
+ </article>
+ <article class="signal-card tech">
+  <div class="signal-card-head"><span class="signal-letter">T</span><div><h3>Technical</h3><span>What is price confirming?</span></div></div>
+  <ul><li>Trend and multi-horizon momentum.</li><li>Breakout / distance measures scaled by ATR or realised volatility.</li><li>Volatility and trend regime; keep the feature set parsimonious.</li></ul>
+  <div class="signal-output"><label>Module output</label><b>Trend + momentum score</b><small>Bar timestamp · adjusted price · session</small></div>
+  <div class="pitfall"><b>Control:</b> adjust corporate actions, document futures rolls and avoid using the close before it is observable.</div>
+ </article>
+ <article class="signal-card news">
+  <div class="signal-card-head"><span class="signal-letter">N</span><div><h3>News</h3><span>What changed, and why?</span></div></div>
+  <ul><li>Classify events and tag impacted instruments.</li><li>Score relevance, novelty, surprise, source quality and likely direction.</li><li>Decay by event type; compare headline sentiment with actual price impact.</li></ul>
+  <div class="signal-output"><label>Module output</label><b>Event impact score</b><small>Published time · event time · source ID</small></div>
+  <div class="pitfall"><b>Control:</b> deduplicate syndication; sentiment alone is not a directional trading signal.</div>
+ </article>
+</div>
+<div class="note-line"><span class="note-icon">i</span><span>All modules should produce comparable, timestamped outputs on the same instrument × decision date × forecast horizon — not just narrative commentary.</span></div>
+</div>
+      <div class="slide-foot"><span>RESEARCH PROTOTYPE · NOT FOR LIVE EXECUTION</span><span class="folio">05 / 12</span></div>
+    </section>
+    
+
+    <section class="slide " aria-label="Combine evidence — do not hard-code consensus">
+      <div class="slide-top"><span class="kicker">05 / SIGNAL FUSION</span><span class="top-mark">TRADING SIGNALS LAB <i></i> PROJECT BLUEPRINT</span></div>
+      <header class="slide-head"><h1>Combine evidence — do not hard-code consensus</h1><p class="subtitle">A simple baseline makes it possible to measure whether each dimension actually contributes.</p></header>
+      <div class="content">
+<div class="fusion-layout">
+ <div class="fusion-left">
+  <div class="fusion-stack">
+   <div class="stack-row"><span class="pill m">M</span><span>Macro score</span><small>−1 to +1</small></div>
+   <div class="stack-row"><span class="pill t">T</span><span>Technical score</span><small>−1 to +1</small></div>
+   <div class="stack-row"><span class="pill n">N</span><span>News score</span><small>−1 to +1</small></div>
+   <div class="stack-bracket">Normalise & align by cut-off, instrument and horizon</div>
+  </div>
+ </div>
+ <div class="fusion-mid">
+  <span class="label">BASELINE ENSEMBLE</span>
+  <div class="formula">S = w<sub>M</sub>M + w<sub>T</sub>T + w<sub>N</sub>N</div>
+  <p>Begin with transparent, constrained weights. Estimate or adjust them only inside the training window; freeze them before the holdout test.</p>
+  <div class="decision-bands">
+    <div class="band long"><b>S ≥ +θ</b><span>LONG</span></div>
+    <div class="band flat"><b>−θ &lt; S &lt; +θ</b><span>FLAT</span></div>
+    <div class="band short"><b>S ≤ −θ</b><span>SHORT</span></div>
+  </div>
+ </div>
+ <div class="fusion-right">
+  <div class="rule-card"><b>Score ≠ confidence</b><p>Calibrate confidence against out-of-sample outcomes. Do not treat agreement count as a probability.</p></div>
+  <div class="rule-card"><b>Missing / stale data</b><p>Apply an explicit reliability rule: neutralise, suppress or flag the signal rather than silently filling gaps.</p></div>
+  <div class="rule-card accent"><b>Test the news gate</b><p>Compare additive, gated and no-news versions. “News needs technical confirmation” is a hypothesis, not a rule to assume.</p></div>
+ </div>
+</div>
+<div class="note-line"><span class="note-icon">→</span><span>Keep the signal engine separate from portfolio construction: the score indicates direction / expected return; sizing and portfolio risk are a later layer.</span></div>
+</div>
+      <div class="slide-foot"><span>RESEARCH PROTOTYPE · NOT FOR LIVE EXECUTION</span><span class="folio">06 / 12</span></div>
+    </section>
+    
+
+    <section class="slide " aria-label="Backtest the strategy as it could have traded">
+      <div class="slide-top"><span class="kicker">06 / BACKTEST DESIGN</span><span class="top-mark">TRADING SIGNALS LAB <i></i> PROJECT BLUEPRINT</span></div>
+      <header class="slide-head"><h1>Backtest the strategy as it could have traded</h1><p class="subtitle">The clock, target and execution assumptions are part of the strategy — not implementation details.</p></header>
+      <div class="content">
+<div class="timeline">
+ <div class="time-step"><span>01</span><b>Observe</b><p>Capture only information available by the defined decision cut-off.</p></div>
+ <div class="time-arrow">→</div>
+ <div class="time-step"><span>02</span><b>Score</b><p>Calculate M, T and N using the same as-of snapshot.</p></div>
+ <div class="time-arrow">→</div>
+ <div class="time-step"><span>03</span><b>Execute</b><p>Enter at the next realistically tradable price, not the already-observed close.</p></div>
+ <div class="time-arrow">→</div>
+ <div class="time-step"><span>04</span><b>Measure</b><p>Mark the pre-defined forward return and deduct all applicable costs.</p></div>
+</div>
+<div class="backtest-grid">
+ <article><span class="label">TARGET</span><h3>One primary horizon</h3><p>Define the forward return target — for example 1, 5 or 20 trading days — and a consistent exit / rebalance rule. A daily signal can forecast a multi-day move.</p></article>
+ <article><span class="label">CLOCK</span><h3>Market-aware timing</h3><p>Specify the cut-off, timezone, holiday calendar and next executable session per instrument. A single “after US close” batch may not fit every market.</p></article>
+ <article><span class="label">COSTS</span><h3>Net, not gross</h3><p>Include bid–ask spread, commissions, slippage, financing / carry, borrow where relevant, futures rolls and realistic execution delays.</p></article>
+</div>
+<div class="warning-strip"><b>Non-negotiable</b><span>No look-ahead: macro releases / consensus, revised data, news publication times and market prices must be aligned to when they were actually available. Store both event time and ingestion / publication time.</span></div>
+</div>
+      <div class="slide-foot"><span>RESEARCH PROTOTYPE · NOT FOR LIVE EXECUTION</span><span class="folio">07 / 12</span></div>
+    </section>
+    
+
+    <section class="slide " aria-label="Prove incremental value with controlled experiments">
+      <div class="slide-top"><span class="kicker">07 / VALIDATION</span><span class="top-mark">TRADING SIGNALS LAB <i></i> PROJECT BLUEPRINT</span></div>
+      <header class="slide-head"><h1>Prove incremental value with controlled experiments</h1><p class="subtitle">The full model only earns its place if it beats the individual engines and sensible baselines out of sample.</p></header>
+      <div class="content">
+<div class="validation-top">
+ <div class="validation-flow">
+  <div class="split train"><b>TRAIN</b><span>Fit features / weights / thresholds</span></div><div class="split val"><b>VALIDATE</b><span>Select among pre-defined variants</span></div><div class="split test"><b>TEST — LOCKED</b><span>Final out-of-sample evidence</span></div>
+ </div>
+ <p class="validation-caption">Use chronological walk-forward or expanding-window tests. Purge overlapping forward-return labels; freeze every choice before the untouched test period.</p>
+</div>
+<div class="experiment-area">
+ <div class="experiment-list">
+  <span class="label">ABLATION MATRIX</span>
+  <div class="experiment-row"><span>M</span><span>T</span><span>N</span><b>What adds value?</b></div>
+  <div class="experiment-row"><span class="on">✓</span><span>—</span><span>—</span><b>Macro only</b></div>
+  <div class="experiment-row"><span>—</span><span class="on">✓</span><span>—</span><b>Technical only</b></div>
+  <div class="experiment-row"><span>—</span><span>—</span><span class="on">✓</span><b>News only</b></div>
+  <div class="experiment-row"><span class="on">✓</span><span class="on">✓</span><span>—</span><b>M + T baseline</b></div>
+  <div class="experiment-row"><span class="on">✓</span><span class="on">✓</span><span class="on">✓</span><b>Full model / variants</b></div>
+ </div>
+ <div class="metrics">
+  <span class="label">MEASURE MORE THAN SHARPE</span>
+  <div class="metric"><b>Predictive</b><span>IC / rank IC · hit rate · calibration</span></div>
+  <div class="metric"><b>Trading</b><span>Net Sharpe / Sortino · CAGR · turnover</span></div>
+  <div class="metric"><b>Risk</b><span>Max drawdown · tail loss · exposure</span></div>
+  <div class="metric"><b>Robustness</b><span>By asset · regime · sub-period · cost shock</span></div>
+ </div>
+</div>
+<div class="note-line"><span class="note-icon">!</span><span>Report instrument-level results as well as portfolio aggregates. Use uncertainty intervals and account for multiple experiments; a large parameter search can manufacture a winning backtest.</span></div>
+</div>
+      <div class="slide-foot"><span>RESEARCH PROTOTYPE · NOT FOR LIVE EXECUTION</span><span class="folio">08 / 12</span></div>
+    </section>
+    
+
+    <section class="slide " aria-label="A good signal is not yet a portfolio">
+      <div class="slide-top"><span class="kicker">08 / RISK LAYER</span><span class="top-mark">TRADING SIGNALS LAB <i></i> PROJECT BLUEPRINT</span></div>
+      <header class="slide-head"><h1>A good signal is not yet a portfolio</h1><p class="subtitle">Keep forecast quality, position sizing and portfolio constraints independently measurable.</p></header>
+      <div class="content">
+<div class="risk-intro"><h2>Signal generation and risk allocation are <em>two separate decisions.</em></h2><p>Do not let a strong directional score automatically become a large position. First establish predictive edge; then test a transparent portfolio layer.</p></div>
+<div class="risk-grid">
+ <article><div class="risk-num">01</div><h3>Position sizing</h3><p>Volatility-scaled sizing or a fixed risk budget; distinguish confidence from position size until confidence is calibrated.</p></article>
+ <article><div class="risk-num">02</div><h3>Portfolio limits</h3><p>Caps by instrument, asset class, currency, country and correlated risk clusters; monitor gross / net exposure and leverage.</p></article>
+ <article><div class="risk-num">03</div><h3>Tradeability</h3><p>Liquidity and spread filters, borrow availability, trading hours, contract specifications and maximum participation assumptions.</p></article>
+ <article><div class="risk-num">04</div><h3>Kill switches</h3><p>Block on stale inputs, invalid prices, broken feeds or breached risk limits; log every suppression and override.</p></article>
+</div>
+<div class="risk-footer"><b>Research guardrail</b><span>Three months of paper trading is a useful operational shakedown, but it does not replace long historical out-of-sample testing across different regimes.</span></div>
+</div>
+      <div class="slide-foot"><span>RESEARCH PROTOTYPE · NOT FOR LIVE EXECUTION</span><span class="folio">09 / 12</span></div>
+    </section>
+    
+
+    <section class="slide " aria-label="Make every signal reproducible and explainable">
+      <div class="slide-top"><span class="kicker">09 / DATA & BUILD</span><span class="top-mark">TRADING SIGNALS LAB <i></i> PROJECT BLUEPRINT</span></div>
+      <header class="slide-head"><h1>Make every signal reproducible and explainable</h1><p class="subtitle">A lightweight, versioned data pipeline will save more time than a complex model built on inconsistent inputs.</p></header>
+      <div class="content">
+<div class="architecture">
+ <div class="arch-inputs">
+  <div class="arch-source"><span class="pill m">M</span><b>Macro releases</b><small>Actual · consensus · vintage</small></div>
+  <div class="arch-source"><span class="pill t">T</span><b>Market data</b><small>OHLCV · sessions · contracts</small></div>
+  <div class="arch-source"><span class="pill n">N</span><b>News & events</b><small>Source · published · event time</small></div>
+ </div>
+ <div class="arch-arrow">↓</div>
+ <div class="arch-store"><span class="arch-icon">01</span><div><b>Immutable raw store</b><small>Original payload + source + timestamp + ingestion log</small></div></div>
+ <div class="arch-arrow">↓</div>
+ <div class="arch-store"><span class="arch-icon">02</span><div><b>Point-in-time feature store</b><small>Instrument mapping · as-of date · horizon · quality flag · feature version</small></div></div>
+ <div class="arch-arrow">↓</div>
+ <div class="arch-modules">
+  <div><span class="pill m">M</span>Macro model</div><div><span class="pill t">T</span>Technical model</div><div><span class="pill n">N</span>News model</div>
+ </div>
+ <div class="arch-arrow">↓</div>
+ <div class="arch-final"><div><b>Fusion + risk overlay</b><small>Versioned rules · decision log · reproducible run ID</small></div><span>→</span><div><b>Research dashboard</b><small>Score · signal · confidence · rationale · diagnostics</small></div></div>
+</div>
+<div class="arch-principle"><b>Reproducibility principle</b><span>Any historical signal should be regenerable from the exact data snapshot, mapping, code version and parameter set that existed at that point in the research.</span></div>
+</div>
+      <div class="slide-foot"><span>RESEARCH PROTOTYPE · NOT FOR LIVE EXECUTION</span><span class="folio">10 / 12</span></div>
+    </section>
+    
+
+    <section class="slide " aria-label="Build in stages; make each stage earn the next">
+      <div class="slide-top"><span class="kicker">10 / EXECUTION PLAN</span><span class="top-mark">TRADING SIGNALS LAB <i></i> PROJECT BLUEPRINT</span></div>
+      <header class="slide-head"><h1>Build in stages; make each stage earn the next</h1><p class="subtitle">Sequence the work so that data integrity and standalone value are established before model complexity grows.</p></header>
+      <div class="content">
+<div class="roadmap">
+ <div class="roadmap-step"><span class="phase">PHASE 0</span><div class="phase-line"></div><h3>Freeze the common spec</h3><p>Universe mapping, proxy, target horizon, cut-off, execution, costs, data sources and shared schema.</p><span class="deliverable">DELIVERABLE · RESEARCH SPEC</span></div>
+ <div class="roadmap-step"><span class="phase">PHASE 1</span><div class="phase-line"></div><h3>Build M + T pilot</h3><p>Use a representative subset across asset classes. Validate data quality and standalone signal behaviour.</p><span class="deliverable">DELIVERABLE · BASELINE BACKTEST</span></div>
+ <div class="roadmap-step"><span class="phase">PHASE 2</span><div class="phase-line"></div><h3>Add News + ablate</h3><p>Ingest, deduplicate and time-align events; compare news alone, incremental and gated variants.</p><span class="deliverable">DELIVERABLE · INCREMENTAL VALUE TEST</span></div>
+ <div class="roadmap-step"><span class="phase">PHASE 3</span><div class="phase-line"></div><h3>Expand & stress-test</h3><p>Apply the frozen process to the 26-instrument universe; test costs, regimes and portfolio constraints.</p><span class="deliverable">DELIVERABLE · OUT-OF-SAMPLE REPORT</span></div>
+ <div class="roadmap-step"><span class="phase">PHASE 4</span><div class="phase-line"></div><h3>Paper-trade</h3><p>Run a three-month operational pilot with frozen rules, daily logs, exception tracking and weekly review.</p><span class="deliverable">DELIVERABLE · PAPER-TRADING REVIEW</span></div>
+</div>
+<div class="roadmap-bottom"><b>Go / no-go gate</b><span>Do not progress because the backtest “looks good”. Progress only if data integrity, out-of-sample evidence, costs, drawdown and operational controls meet pre-agreed criteria.</span></div>
+</div>
+      <div class="slide-foot"><span>RESEARCH PROTOTYPE · NOT FOR LIVE EXECUTION</span><span class="folio">11 / 12</span></div>
+    </section>
+    
+
+    <section class="slide " aria-label="Align on the rules before writing the models">
+      <div class="slide-top"><span class="kicker">11 / DECISIONS & NEXT STEP</span><span class="top-mark">TRADING SIGNALS LAB <i></i> PROJECT BLUEPRINT</span></div>
+      <header class="slide-head"><h1>Align on the rules before writing the models</h1><p class="subtitle">These choices determine whether the experiment is credible — and whether three workstreams can be combined cleanly.</p></header>
+      <div class="content">
+<div class="decision-layout">
+ <div class="decision-main">
+  <span class="label">THE SIX ITEMS TO AGREE BEFORE CODING</span>
+  <div class="decision-list">
+   <div><span>01</span><b>Forecast target & horizon</b><small>Forward return definition, primary holding period and exit rule.</small></div>
+   <div><span>02</span><b>Tradable instrument mapping</b><small>Proxy, venue, contract, currency, roll, calendar and session.</small></div>
+   <div><span>03</span><b>Data & point-in-time policy</b><small>Providers, consensus history, release vintages, publication timestamps.</small></div>
+   <div><span>04</span><b>Fusion & threshold approach</b><small>Baseline weights, neutral band, confidence calibration and missing-data rule.</small></div>
+   <div><span>05</span><b>Backtest rules & costs</b><small>Walk-forward split, execution assumptions, fees, spread, slippage, carry and borrow.</small></div>
+   <div><span>06</span><b>Ownership & sign-off</b><small>Module owner, integration owner, code review, release log and go / no-go criteria.</small></div>
+  </div>
+ </div>
+ <div class="decision-aside">
+  <div class="quote-mark">“</div>
+  <h2>Success is not a beautiful backtest.</h2>
+  <p>It is a repeatable, explainable and net-of-cost improvement that survives out-of-sample testing.</p>
+  <div class="three-pills"><span class="pill m">M</span><span class="pill t">T</span><span class="pill n">N</span><b>One evidence-based decision process</b></div>
+ </div>
+</div>
+</div>
+      <div class="slide-foot"><span>RESEARCH PROTOTYPE · NOT FOR LIVE EXECUTION</span><span class="folio">12 / 12</span></div>
+    </section>
+    
+<div class="counter">01 / 12</div>
+<div class="controls"><button id="prev" aria-label="Previous slide" title="Previous (←)">←</button><button id="next" aria-label="Next slide" title="Next (→)">→</button></div>
+<div class="progress"><span></span></div>
+</div>
+
+<script>
+(() => {
+ const slides = [...document.querySelectorAll('.slide')];
+ const bar = document.querySelector('.progress span');
+ const count = document.querySelector('.counter');
+ let current = 0;
+ function show(n){
+   current = Math.max(0, Math.min(slides.length-1, n));
+   slides.forEach((s,i)=>s.classList.toggle('active', i===current));
+   bar.style.width = `${(current+1)/slides.length*100}%`;
+   count.textContent = `${String(current+1).padStart(2,'0')} / ${String(slides.length).padStart(2,'0')}`;
+   document.title = `Trading Signals Lab — ${String(current+1).padStart(2,'0')}`;
+ }
+ document.querySelector('#prev').addEventListener('click',()=>show(current-1));
+ document.querySelector('#next').addEventListener('click',()=>show(current+1));
+ document.addEventListener('keydown',e=>{
+   if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();show(current+1)}
+   else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();show(current-1)}
+   else if(e.key==='Home')show(0);
+   else if(e.key==='End')show(slides.length-1);
+ });
+ let startX=0;
+ document.addEventListener('touchstart',e=>{startX=e.changedTouches[0].screenX},{passive:true});
+ document.addEventListener('touchend',e=>{const d=e.changedTouches[0].screenX-startX;if(Math.abs(d)>70)show(current+(d<0?1:-1))},{passive:true});
+ show(0);
+})();
+</script>
+
+</body>
+</html>
